@@ -91,15 +91,25 @@ export async function updateClientAction(userId: string, formData: FormData) {
 
         // 4. Actualizar Empresa (si existe vinculación)
         if (currentProfile?.company_id) {
+            // El formulario envía 'true'/'false'; si no viene, no se toca el valor actual
+            const guaranteesField = formData.get('guaranteesEnabled')
+            const guaranteesUpdate = guaranteesField === 'true' || guaranteesField === 'false'
+                ? { guarantees_enabled: guaranteesField === 'true' }
+                : {}
+
             const { error: companyError } = await supabase
                 .from('companies')
                 .update({
                     name: companyName,
-                    credit_study_fee: creditStudyFee
+                    credit_study_fee: creditStudyFee,
+                    ...guaranteesUpdate
                 })
                 .eq('id', currentProfile.company_id)
-            
-            if (companyError) console.error('Error sincronizando con tabla companies:', companyError)
+
+            if (companyError) {
+                console.error('Error sincronizando con tabla companies:', companyError)
+                throw new Error('Error actualizando la empresa: ' + companyError.message)
+            }
         }
 
         revalidatePath('/admin/clients')

@@ -7,6 +7,8 @@ export default async function NewInvoicePage() {
   const profile = await getUserProfile(supabase)
   // Sin empresa no hay pagadores; el uuid nulo no coincide con ninguna fila
   const companyId = profile?.company_id ?? '00000000-0000-0000-0000-000000000000'
+  // getUserProfile trae companies(*); el servidor vuelve a validar al radicar
+  const guaranteesEnabled = profile?.companies?.guarantees_enabled === true
 
   // Pagadores de la empresa (no solo los creados por este usuario: cartera
   // radica facturas de pagadores que creó comercial)
@@ -56,7 +58,7 @@ export default async function NewInvoicePage() {
         <p className="text-gray-500 mt-2">Sube tu factura electrónica para procesar su garantía.</p>
       </div>
       
-      <NewInvoiceForm payers={payersWithMora} />
+      <NewInvoiceForm payers={payersWithMora} guaranteesEnabled={guaranteesEnabled} />
     </div>
   )
 }

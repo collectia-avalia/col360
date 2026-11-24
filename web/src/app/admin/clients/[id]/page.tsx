@@ -44,6 +44,10 @@ export default async function EditClientPage({ params }: { params: Promise<{ id:
     )
   }
 
+  const { data: company } = client.company_id
+    ? await supabase.from('companies').select('guarantees_enabled').eq('id', client.company_id).maybeSingle()
+    : { data: null }
+
   // Consultar estadísticas
   const { data: payers } = await supabase
     .from('payers')
@@ -130,7 +134,7 @@ export default async function EditClientPage({ params }: { params: Promise<{ id:
 
       <div className="bg-gray-50 p-6 rounded-xl border border-gray-200">
         <h2 className="text-lg font-semibold text-gray-900 mb-4">Configuración del Cliente</h2>
-        <EditClientForm client={client} />
+        <EditClientForm client={{ ...client, guarantees_enabled: company ? company.guarantees_enabled !== false : null }} />
       </div>
 
       {/* Tabla de Facturas */}

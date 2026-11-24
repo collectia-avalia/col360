@@ -33,7 +33,7 @@ type PayerOption = {
   inMora?: boolean
 }
 
-export default function NewInvoiceForm({ payers }: { payers: PayerOption[] }) {
+export default function NewInvoiceForm({ payers, guaranteesEnabled = true }: { payers: PayerOption[]; guaranteesEnabled?: boolean }) {
   const router = useRouter()
   const { toast } = useToast()
   const searchParams = useSearchParams()
@@ -522,22 +522,25 @@ export default function NewInvoiceForm({ payers }: { payers: PayerOption[] }) {
                     </div>
 
                     {/* Checkbox de Solicitud de Garantía */}
-                    <div className="sm:col-span-2 bg-indigo-50 p-4 rounded-lg border border-indigo-100 flex items-start">
+                    <div className={`sm:col-span-2 p-4 rounded-lg border flex items-start ${guaranteesEnabled ? 'bg-indigo-50 border-indigo-100' : 'bg-gray-50 border-gray-200'}`}>
                         <div className="flex items-center h-5">
-                            <input 
-                                id="wantsGuarantee" 
-                                name="wantsGuarantee" 
-                                type="checkbox" 
-                                className="focus:ring-[#7c3aed] h-5 w-5 text-[#7c3aed] border-gray-300 rounded transition-all" 
+                            <input
+                                id="wantsGuarantee"
+                                name="wantsGuarantee"
+                                type="checkbox"
+                                disabled={!guaranteesEnabled}
+                                className="focus:ring-[#7c3aed] h-5 w-5 text-[#7c3aed] border-gray-300 rounded transition-all disabled:opacity-50"
                             />
                         </div>
                         <div className="ml-3">
-                            <label htmlFor="wantsGuarantee" className="font-medium text-gray-900 flex items-center">
-                                <ShieldCheck className="h-4 w-4 mr-2 text-indigo-600" />
+                            <label htmlFor="wantsGuarantee" className={`font-medium flex items-center ${guaranteesEnabled ? 'text-gray-900' : 'text-gray-400'}`}>
+                                <ShieldCheck className={`h-4 w-4 mr-2 ${guaranteesEnabled ? 'text-indigo-600' : 'text-gray-400'}`} />
                                 Solicitar Garantía / Seguro
                             </label>
                             <p className="text-sm text-gray-500 mt-1">
-                                Marca esta opción si deseas que AvalIA asegure esta factura. Se validará el cupo disponible del pagador.
+                                {guaranteesEnabled
+                                    ? 'Marca esta opción si deseas que AvalIA asegure esta factura. Se validará el cupo disponible del pagador.'
+                                    : 'La garantía de facturas está suspendida para tu empresa. La factura se radicará en custodia; los estudios de crédito siguen disponibles. Para más información, contacta a AvalIA.'}
                             </p>
                         </div>
                     </div>

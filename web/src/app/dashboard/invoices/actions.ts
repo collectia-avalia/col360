@@ -112,11 +112,22 @@ export async function createInvoiceAction(formData: FormData) {
   const usedQuota = activeInvoices?.reduce((sum, inv) => sum + (inv.guaranteed_amount || 0), 0) || 0
   const availableQuota = (payer.approved_quota || 0) - usedQuota
 
+  // Avalia puede suspender las garantías de una empresa (p. ej. si superó su bolsa).
+  // Si no se puede leer el estado, se asume suspendida: nunca garantizar por error.
+  const { data: company } = await supabase
+    .from('companies')
+    .select('guarantees_enabled')
+    .eq('id', companyId)
+    .maybeSingle()
+  const guaranteesEnabled = company?.guarantees_enabled === true
+
   let isGuaranteed = false
   let guaranteedAmount = 0
   let warningMessage = null
 
-  if (wantsGuarantee && payer.risk_status === 'aprobado') {
+  if (wantsGuarantee && !guaranteesEnabled) {
+    warningMessage = "La garantía de facturas está suspendida para tu empresa. Factura radicada en Custodia."
+  } else if (wantsGuarantee && payer.risk_status === 'aprobado') {
     if (availableQuota >= numericAmount) {
       // Caso A: Cupo Total
       isGuaranteed = true

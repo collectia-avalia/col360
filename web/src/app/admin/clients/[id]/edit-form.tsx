@@ -13,6 +13,8 @@ interface ClientData {
   total_bag?: number | null
   max_exposure?: number | null
   credit_study_fee?: number | null
+  /** null si el cliente no tiene empresa asociada */
+  guarantees_enabled?: boolean | null
 }
 
 export default function EditClientForm({ client }: { client: ClientData }) {
@@ -127,6 +129,27 @@ export default function EditClientForm({ client }: { client: ClientData }) {
           </div>
           <p className="mt-1 text-xs text-gray-500">Valor que se le cobrará a la empresa por cada estudio de crédito realizado.</p>
         </div>
+
+        {/* Garantías habilitadas */}
+        {client.guarantees_enabled !== null && client.guarantees_enabled !== undefined && (
+          <div>
+            <label htmlFor="guaranteesEnabled" className="block text-sm font-medium text-gray-700">Garantía de facturas</label>
+            <div className="mt-1">
+              <select
+                name="guaranteesEnabled"
+                id="guaranteesEnabled"
+                defaultValue={client.guarantees_enabled ? 'true' : 'false'}
+                className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md py-2 px-3 border"
+              >
+                <option value="true">Habilitada: las facturas pueden quedar garantizadas</option>
+                <option value="false">Suspendida: las facturas nuevas se radican solo en custodia</option>
+              </select>
+            </div>
+            <p className="mt-1 text-xs text-gray-500">
+              Suspenderla no afecta las facturas ya garantizadas ni los estudios de crédito.
+            </p>
+          </div>
+        )}
 
       </div>
 
