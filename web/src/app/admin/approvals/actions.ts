@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { denyUnlessPlatformAdmin } from '@/lib/auth/guards'
+import { markPayerStudied } from '@/lib/payers/studied'
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const pdfParse = require('pdf-parse/lib/pdf-parse.js')
@@ -90,6 +91,7 @@ export async function processPayerAction(formData: FormData) {
       .eq('id', payerId)
 
     if (error) return { error: 'Error al aprobar: ' + error.message }
+    await markPayerStudied(supabase, payerId)
   } 
   
   else if (action === 'reject') {
@@ -103,6 +105,7 @@ export async function processPayerAction(formData: FormData) {
       .eq('id', payerId)
 
     if (error) return { error: 'Error al rechazar: ' + error.message }
+    await markPayerStudied(supabase, payerId)
   }
 
   revalidatePath('/admin/approvals')

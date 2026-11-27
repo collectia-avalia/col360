@@ -72,6 +72,8 @@ export default async function AdminDashboard({
       approved_quota, 
       created_at, 
       risk_status,
+      studied_at,
+      studied_at_estimated,
       companies (
         name,
         credit_study_fee
@@ -150,25 +152,27 @@ export default async function AdminDashboard({
     }
   })
 
-  // 4. Procesar Reporte de Estudios de Crédito por Empresa
-  const creditStudyMap = new Map<string, { total: number; approved: number; rejected: number; pending: number; fee: number }>()
+  // 4. Reporte de estudios de crédito por empresa: cuenta estudios TERMINADOS
+  // (primera decisión aprobado/rechazado, payers.studied_at), por mes en hora de Bogotá.
+  // Los pagadores registrados que siguen pendientes no se cuentan ni se cobran.
+  const bogotaMonth = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit' })
+  const creditStudyMap = new Map<string, { total: number; approved: number; rejected: number; estimated: number; fee: number }>()
 
   payersList.forEach((p: any) => {
-    const month = new Date(p.created_at).toISOString().slice(0, 7)
+    if (!p.studied_at) return
+    const month = bogotaMonth.format(new Date(p.studied_at)) // YYYY-MM
     const companyName = p.companies?.name || 'Empresa No Asignada'
     const fee = Number(p.companies?.credit_study_fee || 0)
     const key = `${month}|${companyName}`
-    
-    const current = creditStudyMap.get(key) || { total: 0, approved: 0, rejected: 0, pending: 0, fee: fee }
-    
+
+    const current = creditStudyMap.get(key) || { total: 0, approved: 0, rejected: 0, estimated: 0, fee }
+
     current.total++
     if (p.risk_status === 'aprobado') current.approved++
     else if (p.risk_status === 'rechazado') current.rejected++
-    else current.pending++
-    
-    // Asegurar que usamos el fee más reciente o el disponible
+    if (p.studied_at_estimated) current.estimated++
     if (fee > 0) current.fee = fee
-    
+
     creditStudyMap.set(key, current)
   })
 

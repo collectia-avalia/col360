@@ -8,7 +8,8 @@ interface MonthlyCompanyData {
   total: number
   approved: number
   rejected: number
-  pending: number
+  /** Estudios con fecha deducida (decididos antes de registrar la fecha del estudio) */
+  estimated: number
   fee: number
 }
 
@@ -44,7 +45,7 @@ export function CreditStudyReport({ data }: CreditStudyReportProps) {
     <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
       <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50">
         <h3 className="text-lg font-semibold text-gray-900">Reporte de Facturación por Estudios</h3>
-        <p className="text-sm text-gray-500">Desglose mensual de estudios realizados y valor total a cobrar.</p>
+        <p className="text-sm text-gray-500">Estudios terminados (aprobados o rechazados) por mes de estudio, en hora de Bogotá. Los pagadores pendientes no se cuentan.</p>
       </div>
       <div className="overflow-x-auto">
         <table className="min-w-full divide-y divide-gray-200">
@@ -57,7 +58,7 @@ export function CreditStudyReport({ data }: CreditStudyReportProps) {
                 Empresa Cliente
               </th>
               <th scope="col" className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Total Estudios
+                Estudios Realizados
               </th>
               <th scope="col" className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Aprobados
@@ -84,6 +85,14 @@ export function CreditStudyReport({ data }: CreditStudyReportProps) {
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-center font-bold text-gray-900">
                   {row.total}
+                  {row.estimated > 0 && (
+                    <span
+                      className="block text-[10px] font-normal text-amber-600"
+                      title="Pagadores decididos antes de que la plataforma registrara la fecha del estudio: su mes se dedujo de la historia de crédito, la firma o el registro."
+                    >
+                      {row.estimated} con fecha aproximada
+                    </span>
+                  )}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-center">
                   <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">

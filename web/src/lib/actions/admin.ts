@@ -4,6 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { revalidatePath } from 'next/cache'
 import { sendEmail } from '@/lib/email/send'
 import { denyUnlessPlatformAdmin } from '@/lib/auth/guards'
+import { markPayerStudied } from '@/lib/payers/studied'
 import { PayerWelcomeHtml } from '@/components/emails/htmlTemplates'
 
 // --- GESTIÓN DE CLIENTES ---
@@ -139,6 +140,7 @@ export async function approvePayerAction(payerId: string, amount: number) {
             .eq('id', payerId)
 
         if (error) throw new Error(error.message)
+        await markPayerStudied(supabase, payerId)
 
         // Consultar los datos del pagador y del cliente creador para enviar la notificación
         try {
@@ -222,6 +224,7 @@ export async function rejectPayerAction(payerId: string, reason: string) {
             .eq('id', payerId)
 
         if (error) throw new Error(error.message)
+        await markPayerStudied(supabase, payerId)
 
         revalidatePath('/admin/approvals')
         revalidatePath(`/admin/approvals/${payerId}`)
